@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Belajar Huruf Besar & Kecil</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+    margin:0;
+    font-family:"Roboto",cursive;
+    background: linear-gradient(#81c784, #aed581);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    /* BACKGROUND HUTAN */
+    background-image:url("background.jpg");
+    background-size:cover; 
+    background-position:center; 
+    background-repeat:no-repeat; 
+}
+.container{
+    background:#fff3e06f;
+    border-radius:10px;
+    padding:25px;
+    max-width:900px;
+    width:95%;
+    text-align:center;
+    border:10px solid #0e9ea6;
+}
+
+h1{
+    font-size:2.6rem;
+    color:#ff5722;
+}
+
+.subtitle{
+    font-size:1.4rem;
+    margin-bottom:10px;
+}
+
+.capital-row{
+    display:flex;
+    justify-content:center;
+    gap:20px;
+    margin:20px 0;
+}
+
+/* KARTU HEWAN */
+.animal-card{
+    width:130px;
+    height:130px;
+    border-radius:25px;
+    background:#fff3e0;
+    border:5px solid #ff9800;
+    position:relative;
+    display:flex;
+    justify-content:center;
+    align-items:flex-end;
+}
+/* IKON HEWAN */
+.animal{
+    font-size:3rem;
+    position:absolute;
+    top:3px;
+}
+
+/* HURUF DI PUNGGUNG */
+.capital-letter{
+    width:60px;
+    height:60px;
+    background:#84690a;
+    color:white;
+    font-size:2.5rem;
+    font-weight:bold;
+    border-radius:50%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    margin-bottom:20px;
+}
+
+.small-area{
+    display:flex;
+    justify-content:center;
+    gap:20px;
+    margin-top:30px;
+}
+
+.small{
+    width:80px;
+    height:80px;
+    border-radius:50%;
+    background:#044c23;
+    color:white;
+    font-size:2.5rem;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    cursor:grab;
+    animation:bounce 1.2s infinite;
+}
+
+.correct{
+    background:#52164a !important;
+}
+
+@keyframes bounce{
+    0%,100%{transform:translateY(0)}
+    50%{transform:translateY(-12px)}
+}
+
+.btn-tk{
+    background: linear-gradient(135deg, #ff9800, #ffb74d);
+    color: white;
+    font-size: 1.2rem;
+    padding: 12px 28px;
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+    box-shadow: 0 6px 12px rgba(0,0,0,0.25);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.btn-tk:hover{
+    transform: scale(1.05);
+    box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+}
+
+.btn-tk:active{
+    transform: scale(0.95);
+}
+
+/* ==============================
+   RESPONSIVE KHUSUS HP
+============================== */
+@media (max-width: 600px){
+
+    body{
+        padding: 10px;
+    }
+
+    .container{
+        padding: 15px;
+        border-radius: 20px;
+        border-width: 6px;
+    }
+
+    h1{
+        font-size: 1.8rem;
+    }
+
+    h2{
+        font-size: 1.2rem;
+    }
+
+    .capital-row{
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .animal-card{
+        width: 95px;
+        height: 95px;
+        border-radius: 18px;
+    }
+
+    .animal{
+        font-size: 2.2rem;
+    }
+
+    .capital-letter{
+        width: 45px;
+        height: 45px;
+        font-size: 1.8rem;
+        margin-bottom: 12px;
+    }
+
+    .small-area{
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .small{
+        width: 65px;
+        height: 65px;
+        font-size: 1.8rem;
+        animation: none; /* HP tidak perlu animasi berat */
+    }
+
+    .btn-tk{
+        width: 100%;
+        font-size: 1.1rem;
+        padding: 12px;
+        margin-top: 10px;
+    }
+
+    #message{
+        font-size: 1.1rem;
+        min-height: 30px;
+    }
+}
+
+</style>
+
+
+</head>
+
+<body>
+
+<div class="container">
+    <h1>🧸 Cocokkan Huruf 🧸</h1>
+    <p><h2>Tarik huruf kecil ke huruf BESAR ya!</h2></p>
+
+    <div class="capital-row" id="capitalArea"></div>
+    <div class="small-area" id="smallArea"></div>
+
+    <div id="message"></div>
+
+    <button class="btn-tk" onclick="initGame()">Main Lagi</button>
+</div>
+
+<!-- AUDIO OFFLINE -->
+<audio id="sound-correct">
+    <source src="correct.mp3" type="audio/mpeg">
+</audio>
+<audio id="sound-wrong">
+    <source src="incorrect.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const allLetters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+const lettersPerRound = 5;
+const animals = ["🐘","🦒","🦁","🐼","🐵"];
+
+let currentLetters = [];
+let matched = 0;
+let round = 0;
+let selectedLetter = null;
+
+// DETEKSI HP / TOUCH
+const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+
+function initGame(){
+    matched = 0;
+    selectedLetter = null;
+    document.getElementById("message").textContent = "";
+
+    const capitalArea = document.getElementById("capitalArea");
+    const smallArea = document.getElementById("smallArea");
+
+    capitalArea.innerHTML = "";
+    smallArea.innerHTML = "";
+
+    const start = round * lettersPerRound;
+    currentLetters = allLetters.slice(start, start + lettersPerRound);
+
+    if(currentLetters.length === 0){
+        showMessage("🏆 Semua Huruf Selesai! Kamu Hebat! 🏆", "#ff5722");
+        return;
+    }
+
+    currentLetters.forEach((letter, i) => {
+        const card = document.createElement("div");
+        card.className = "animal-card";
+        card.dataset.letter = letter;
+
+        card.innerHTML = `
+            <div class="animal">${animals[i % animals.length]}</div>
+            <div class="capital-letter">${letter}</div>
+        `;
+
+        if(isTouchDevice){
+            card.addEventListener("click", () => checkTap(letter, card));
+        }else{
+            card.addEventListener("dragover", e => e.preventDefault());
+            card.addEventListener("drop", dropLetter);
+        }
+
+        capitalArea.appendChild(card);
+    });
+
+    shuffleArray(currentLetters).forEach(letter => {
+        const small = document.createElement("div");
+        small.className = "small";
+        small.textContent = letter.toLowerCase();
+        small.dataset.letter = letter;
+
+        if(isTouchDevice){
+            small.addEventListener("click", () => selectSmall(letter, small));
+        }else{
+            small.draggable = true;
+            small.addEventListener("dragstart", dragStart);
+        }
+
+        smallArea.appendChild(small);
+    });
+}
+
+/* ======================
+   MODE HP (TAP)
+====================== */
+function selectSmall(letter, el){
+    document.querySelectorAll(".small").forEach(s => s.style.outline = "none");
+    selectedLetter = letter;
+    el.style.outline = "4px solid yellow";
+}
+
+function checkTap(targetLetter, card){
+    if(!selectedLetter){
+        showMessage("Pilih huruf kecil dulu 😊", "#ff9800");
+        return;
+    }
+
+    if(selectedLetter === targetLetter){
+        card.querySelector(".capital-letter").classList.add("correct");
+        document.querySelector(`.small[data-letter='${selectedLetter}']`).remove();
+        matched++;
+        selectedLetter = null;
+
+        playSound("sound-correct");
+        showMessage("Hebat! 🌟", "#4caf50");
+
+        if(matched === currentLetters.length){
+            setTimeout(() => {
+                round++;
+                initGame();
+            }, 1000);
+        }
+    }else{
+        playSound("sound-wrong");
+        showMessage("Belum cocok 😅", "#f44336");
+    }
+}
+
+/* ======================
+   MODE LAPTOP (DRAG)
+====================== */
+function dragStart(e){
+    e.dataTransfer.setData("text", e.target.dataset.letter);
+}
+
+function dropLetter(e){
+    const dropped = e.dataTransfer.getData("text");
+    const target = e.currentTarget.dataset.letter;
+
+    if(dropped === target){
+        e.currentTarget.querySelector(".capital-letter")
+            .classList.add("correct");
+
+        document.querySelector(`.small[data-letter='${dropped}']`).remove();
+        matched++;
+
+        playSound("sound-correct");
+        showMessage("Hebat! 🌟", "#4caf50");
+
+        if(matched === currentLetters.length){
+            setTimeout(() => {
+                round++;
+                initGame();
+            }, 1000);
+        }
+    }else{
+        playSound("sound-wrong");
+        showMessage("Coba lagi ya 😊", "#f44336");
+    }
+}
+
+function showMessage(text, color){
+    const msg = document.getElementById("message");
+    msg.textContent = text;
+    msg.style.color = color;
+}
+
+function shuffleArray(arr){
+    return [...arr].sort(() => Math.random() - 0.5);
+}
+
+function playSound(id){
+    const audio = document.getElementById(id);
+    if(audio){
+        audio.currentTime = 0;
+        audio.play().catch(()=>{});
+    }
+}
+
+initGame();
+</script>
+
+
+
+
+
+</body>
+</html>
